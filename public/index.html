@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barbearia Studio Maldini — Três Marias, MG</title>
+  <meta name="description" content="Barbearia Studio Maldini: excelência & exclusividade. Corte, barba e sobrancelha em Três Marias - MG. Agende online." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230a0a0c'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23c8a24a' font-family='Georgia,serif'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="nav">
+      <a href="index.html" class="brand">
+        <span data-maldini-logo></span>
+        <span class="brand-text">STUDIO <span>MALDINI</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#equipe">Equipe</a></li>
+        <li><a href="#avaliacoes">Avaliações</a></li>
+        <li><a href="#localizacao">Localização</a></li>
+      </ul>
+      <div class="nav-actions" data-auth-slot></div>
+      <button class="nav-toggle" aria-label="Abrir menu">☰</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-badge">★ 5.0 · 142 avaliações no Booksy</span>
+        <h1>Excelência &amp; <em>Exclusividade</em><br />em cada corte</h1>
+        <p class="lead">Na Barbearia Studio Maldini você encontra atendimento premium, navalha na barba e acabamento impecável — em Três Marias, MG.</p>
+        <div class="hero-actions">
+          <a href="login.html#cadastro" class="btn btn-primary">Agendar horário</a>
+          <a href="#servicos" class="btn btn-outline">Ver serviços</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>5.0</strong><span>Avaliação média</span></div>
+          <div><strong>142</strong><span>Avaliações</span></div>
+          <div><strong>8</strong><span>Serviços</span></div>
+        </div>
+      </div>
+      <div class="hero-crest">
+        <div class="crest-ring"></div>
+        <div class="crest-ring inner"></div>
+        <span data-maldini-logo></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="servicos">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Nossos serviços</span>
+        <h2>Cuidado completo, do corte à barba</h2>
+        <p>Escolha o serviço ideal — todos com produtos selecionados e acabamento na navalha.</p>
+      </div>
+      <div class="services-grid" id="services-grid"></div>
+    </div>
+  </section>
+
+  <section class="section section-charcoal" id="sobre">
+    <div class="container about-grid">
+      <div>
+        <span class="eyebrow">Sobre a barbearia</span>
+        <h2>Será uma honra atendê-lo em nossa casa</h2>
+        <p>Oferecemos nada menos do que excelência e exclusividade em cada atendimento. Ambiente climatizado, equipe experiente e foco total no seu estilo.</p>
+        <div class="policy-box">
+          Cancelamento gratuito com até 2 horas de antecedência. Em caso de ausência sem aviso prévio, é cobrado 50% do valor do serviço agendado.
+        </div>
+      </div>
+      <div>
+        <h3>Comodidades</h3>
+        <ul class="amenity-list" id="amenity-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="equipe">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Nossa equipe</span>
+        <h2>Barbeiros de confiança</h2>
+      </div>
+      <div class="team-grid" id="team-grid"></div>
+    </div>
+  </section>
+
+  <section class="section section-charcoal" id="avaliacoes">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Depoimentos</span>
+        <h2>O que dizem nossos clientes</h2>
+        <p>Nota 5.0 com 142 avaliações no Booksy.</p>
+      </div>
+      <div class="reviews-grid" id="reviews-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="localizacao">
+    <div class="container location-grid">
+      <div>
+        <span class="eyebrow">Horário &amp; localização</span>
+        <h2>Venha nos visitar</h2>
+        <table class="hours-table" id="hours-table"></table>
+      </div>
+      <div class="map-card">
+        <div id="map"></div>
+        <div class="map-card-info">
+          <h3>Barbearia Studio Maldini</h3>
+          <p>R. Várzea da Palma, 135 - Sala 101<br />Esquina, Três Marias - MG, 39205-000</p>
+          <p>Telefone: <span data-negocio-telefone>—</span></p>
+          <a class="btn btn-primary" href="https://maps.google.com/maps?daddr=-18.20548989172845,-45.22695478051901" target="_blank" rel="noopener">Como chegar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <h2>Pronto para o próximo corte?</h2>
+      <p>Crie sua conta grátis e agende em poucos cliques.</p>
+      <a href="login.html#cadastro" class="btn btn-primary">Criar minha conta</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:14px">
+            <span data-maldini-logo style="width:46px;display:inline-block"></span>
+            <span class="brand-text">STUDIO <span>MALDINI</span></span>
+          </div>
+          <p>Excelência &amp; exclusividade em cada corte. Barbearia em Três Marias - MG.</p>
+        </div>
+        <div>
+          <h4>Navegação</h4>
+          <ul>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#equipe">Equipe</a></li>
+            <li><a href="#avaliacoes">Avaliações</a></li>
+            <li><a href="#localizacao">Localização</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contato</h4>
+          <ul>
+            <li>R. Várzea da Palma, 135 - Sala 101</li>
+            <li>Esquina, Três Marias - MG</li>
+            <li>Tel: <span data-negocio-telefone>—</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">© <span id="year"></span> Barbearia Studio Maldini. Todos os direitos reservados.</div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/logo.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth-client.js"></script>
+  <script src="js/testimonials-data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

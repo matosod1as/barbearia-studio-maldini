@@ -1,0 +1,23 @@
+{
+  "name": "barbearia-studio-maldini",
+  "version": "1.0.0",
+  "description": "Site com backend real para a Barbearia Studio Maldini (Três Marias - MG): login de clientes, agendamento com escolha de barbeiro e mapa de localização.",
+  "private": true,
+  "type": "commonjs",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.4",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
