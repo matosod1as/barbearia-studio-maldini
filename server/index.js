@@ -21,6 +21,10 @@ async function main() {
 
   const app = express();
 
+  // Necessário atrás do proxy da Render para req.protocol refletir "https"
+  // corretamente (usado para montar a redirect_uri do login com Google).
+  app.set("trust proxy", 1);
+
   app.use(express.json());
   app.use(cookieParser());
   app.use(autenticacaoOpcional);

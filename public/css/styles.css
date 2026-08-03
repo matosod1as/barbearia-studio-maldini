@@ -774,6 +774,46 @@ ul {
   margin-bottom: 28px;
 }
 
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: #1f1f1f;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-google:hover {
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+  transform: translateY(-1px);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(246, 241, 230, 0.14);
+}
+
 .tabs {
   display: flex;
   background: var(--black-soft);

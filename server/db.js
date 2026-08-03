@@ -120,6 +120,16 @@ async function seedIfEmpty() {
   }
 }
 
+// Adiciona colunas novas em bancos já existentes (SQLite não suporta
+// "ADD COLUMN IF NOT EXISTS", então checamos o schema atual antes).
+async function garantirColuna(tabela, coluna, definicao) {
+  const info = await db.execute(`PRAGMA table_info(${tabela})`);
+  const existe = info.rows.some((c) => c.name === coluna);
+  if (!existe) {
+    await db.execute(`ALTER TABLE ${tabela} ADD COLUMN ${coluna} ${definicao}`);
+  }
+}
+
 let inicializado = false;
 
 async function initDb() {
@@ -127,6 +137,10 @@ async function initDb() {
   for (const statement of SCHEMA_STATEMENTS) {
     await db.execute(statement);
   }
+  // Login com Google (adicionado depois do lançamento inicial).
+  await garantirColuna("users", "google_id", "TEXT");
+  await db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id)");
+
   await seedIfEmpty();
   inicializado = true;
 }
