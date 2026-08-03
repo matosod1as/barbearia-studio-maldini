@@ -1,14 +1,25 @@
-// Lógica da área do cliente: perfil, seleção de serviço/barbeiro/horário e agendamentos.
+// Lógica da área do cliente: perfil, seleção de serviço/barbeiro/dia/horário,
+// resumo e agendamentos.
+
+const DIAS_ABREV = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const DIAS_NA_ESTEIRA = 21; // quantos dias mostrar no seletor de data
 
 let maldiniServicos = [];
 let maldiniBarbeiros = [];
+let maldiniNegocio = null;
 let maldiniServicoSelecionado = null;
 let maldiniBarbeiroSelecionadoId = ""; // "" = sem preferência
+let maldiniDataSelecionada = null; // "AAAA-MM-DD"
 let maldiniHoraSelecionada = null;
 
 function maldiniFormatDataBR(isoDate) {
   const [ano, mes, dia] = isoDate.split("-");
   return `${dia}/${mes}/${ano}`;
+}
+
+function maldiniHojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function maldiniRenderPerfil(usuario) {
@@ -19,13 +30,15 @@ function maldiniRenderPerfil(usuario) {
   document.getElementById("perfil-desde").textContent = new Date(usuario.criadoEm).toLocaleDateString("pt-BR");
 }
 
-async function maldiniCarregarServicosEBarbeiros() {
-  const [servicosResp, barbeirosResp] = await Promise.all([
+async function maldiniCarregarDadosIniciais() {
+  const [servicosResp, barbeirosResp, negocio] = await Promise.all([
     maldiniFetchJSON("/api/services"),
-    maldiniFetchJSON("/api/barbers")
+    maldiniFetchJSON("/api/barbers"),
+    maldiniFetchJSON("/api/negocio")
   ]);
   maldiniServicos = servicosResp.servicos;
   maldiniBarbeiros = barbeirosResp.barbeiros;
+  maldiniNegocio = negocio;
 }
 
 function maldiniRenderSeletorServicos() {
@@ -45,6 +58,7 @@ function maldiniRenderSeletorServicos() {
       grid.querySelectorAll(".service-option").forEach((b) => b.classList.toggle("selected", b === btn));
       maldiniHoraSelecionada = null;
       maldiniAtualizarHorariosDisponiveis();
+      maldiniAtualizarResumo();
     });
   });
 
@@ -78,47 +92,130 @@ function maldiniRenderSeletorBarbeiro() {
       grid.querySelectorAll(".barber-option").forEach((b) => b.classList.toggle("selected", b === btn));
       maldiniHoraSelecionada = null;
       maldiniAtualizarHorariosDisponiveis();
+      maldiniAtualizarResumo();
     });
   });
+}
+
+function maldiniRenderDateStrip() {
+  const strip = document.getElementById("agendamento-data-strip");
+  if (!strip || !maldiniNegocio) return;
+
+  const hoje = new Date();
+  const dias = [];
+  for (let i = 0; i < DIAS_NA_ESTEIRA; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const weekday = d.getDay();
+    const fechado = Boolean(maldiniNegocio.horarios[weekday]?.fechado);
+    dias.push({ iso, weekday, dia: d.getDate(), fechado });
+  }
+
+  strip.innerHTML = dias.map((d) => `
+    <button type="button" class="date-card ${d.fechado ? "disabled" : ""}" data-data="${d.iso}" ${d.fechado ? "disabled" : ""}>
+      <span class="dow">${DIAS_ABREV[d.weekday]}</span>
+      <span class="dom">${d.dia}</span>
+    </button>
+  `).join("");
+
+  strip.querySelectorAll(".date-card:not(.disabled)").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      maldiniDataSelecionada = btn.dataset.data;
+      strip.querySelectorAll(".date-card").forEach((b) => b.classList.toggle("selected", b === btn));
+      maldiniHoraSelecionada = null;
+      maldiniAtualizarHorariosDisponiveis();
+      maldiniAtualizarResumo();
+    });
+  });
+
+  // Seleciona automaticamente o primeiro dia disponível (geralmente hoje).
+  const primeiroDisponivel = strip.querySelector(".date-card:not(.disabled)");
+  if (primeiroDisponivel) primeiroDisponivel.click();
+}
+
+function maldiniAgruparPorPeriodo(horarios) {
+  const grupos = [
+    { titulo: "Manhã", min: 0, max: 719, itens: [] },
+    { titulo: "Tarde", min: 720, max: 1079, itens: [] },
+    { titulo: "Noite", min: 1080, max: 1439, itens: [] }
+  ];
+  for (const h of horarios) {
+    const [hh, mm] = h.split(":").map(Number);
+    const minutos = hh * 60 + mm;
+    const grupo = grupos.find((g) => minutos >= g.min && minutos <= g.max);
+    if (grupo) grupo.itens.push(h);
+  }
+  return grupos.filter((g) => g.itens.length > 0);
 }
 
 async function maldiniAtualizarHorariosDisponiveis() {
   const wrap = document.getElementById("agendamento-horarios");
   if (!wrap) return;
 
-  const data = document.getElementById("agendamento-data").value;
-
-  if (!maldiniServicoSelecionado || !data) {
-    wrap.innerHTML = `<p class="empty-state" style="padding:14px 0">Escolha o serviço e a data para ver os horários disponíveis.</p>`;
+  if (!maldiniServicoSelecionado || !maldiniDataSelecionada) {
+    wrap.innerHTML = `<p class="empty-state" style="padding:14px 0">Escolha o serviço e o dia para ver os horários disponíveis.</p>`;
     return;
   }
 
   wrap.innerHTML = `<p class="empty-state" style="padding:14px 0">Carregando horários...</p>`;
 
   try {
-    const query = new URLSearchParams({ data, servico_id: maldiniServicoSelecionado.id });
+    const query = new URLSearchParams({ data: maldiniDataSelecionada, servico_id: maldiniServicoSelecionado.id });
     if (maldiniBarbeiroSelecionadoId) query.set("barbeiro_id", maldiniBarbeiroSelecionadoId);
 
     const { horarios } = await maldiniFetchJSON(`/api/appointments/horarios-disponiveis?${query.toString()}`);
 
     if (horarios.length === 0) {
-      wrap.innerHTML = `<p class="empty-state" style="padding:14px 0">Sem horários livres nesse dia. Tente outra data.</p>`;
+      wrap.innerHTML = `<p class="empty-state" style="padding:14px 0">Sem horários livres nesse dia. Escolha outro dia.</p>`;
       return;
     }
 
-    wrap.innerHTML = horarios.map((h) => `
-      <button type="button" class="slot-chip ${h === maldiniHoraSelecionada ? "selected" : ""}" data-hora="${h}">${h}</button>
+    const grupos = maldiniAgruparPorPeriodo(horarios);
+
+    wrap.innerHTML = grupos.map((g) => `
+      <div class="slot-group">
+        <p class="slot-group-title">${g.titulo}</p>
+        <div class="slot-chips">
+          ${g.itens.map((h) => `
+            <button type="button" class="slot-chip ${h === maldiniHoraSelecionada ? "selected" : ""}" data-hora="${h}">${h}</button>
+          `).join("")}
+        </div>
+      </div>
     `).join("");
 
     wrap.querySelectorAll(".slot-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         maldiniHoraSelecionada = chip.dataset.hora;
         wrap.querySelectorAll(".slot-chip").forEach((c) => c.classList.toggle("selected", c === chip));
+        maldiniAtualizarResumo();
       });
     });
   } catch {
     wrap.innerHTML = `<p class="empty-state" style="padding:14px 0">Não foi possível carregar os horários agora.</p>`;
   }
+}
+
+function maldiniAtualizarResumo() {
+  const card = document.getElementById("booking-summary");
+  if (!card) return;
+
+  if (!maldiniServicoSelecionado) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+
+  const nomeBarbeiro = maldiniBarbeiroSelecionadoId
+    ? maldiniBarbeiros.find((b) => b.id === maldiniBarbeiroSelecionadoId)?.nome || "—"
+    : "Sem preferência";
+
+  document.getElementById("resumo-servico").textContent = maldiniServicoSelecionado.nome;
+  document.getElementById("resumo-barbeiro").textContent = nomeBarbeiro;
+  document.getElementById("resumo-data").textContent = maldiniDataSelecionada
+    ? maldiniFormatDataBR(maldiniDataSelecionada)
+    : "—";
+  document.getElementById("resumo-horario").textContent = maldiniHoraSelecionada || "—";
+  document.getElementById("resumo-preco").textContent = maldiniFormatPreco(maldiniServicoSelecionado.preco);
 }
 
 async function maldiniRenderAgendamentos() {
@@ -161,29 +258,35 @@ async function maldiniRenderAgendamentos() {
   }
 }
 
+function maldiniResetarFormulario() {
+  maldiniServicoSelecionado = null;
+  maldiniBarbeiroSelecionadoId = "";
+  maldiniHoraSelecionada = null;
+
+  document.querySelectorAll(".service-option.selected").forEach((b) => b.classList.remove("selected"));
+  document.querySelectorAll(".barber-option[data-id='']").forEach((b) => b.classList.add("selected"));
+  document.getElementById("agendamento-horarios").innerHTML =
+    `<p class="empty-state" style="padding:14px 0">Escolha o serviço e o dia para ver os horários disponíveis.</p>`;
+
+  maldiniRenderDateStrip();
+  maldiniAtualizarResumo();
+}
+
 function maldiniInitFormAgendamento() {
   const form = document.getElementById("form-agendamento");
   if (!form) return;
 
-  const inputData = document.getElementById("agendamento-data");
-  inputData.min = new Date().toISOString().split("T")[0];
-  inputData.addEventListener("change", () => {
-    maldiniHoraSelecionada = null;
-    maldiniAtualizarHorariosDisponiveis();
-  });
-
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("agendamento-msg");
-    const data = inputData.value;
 
     if (!maldiniServicoSelecionado) {
       msg.textContent = "Selecione um serviço.";
       msg.className = "form-msg error";
       return;
     }
-    if (!data) {
-      msg.textContent = "Escolha a data.";
+    if (!maldiniDataSelecionada) {
+      msg.textContent = "Escolha o dia.";
       msg.className = "form-msg error";
       return;
     }
@@ -199,7 +302,7 @@ function maldiniInitFormAgendamento() {
         body: JSON.stringify({
           servico_id: maldiniServicoSelecionado.id,
           barbeiro_id: maldiniBarbeiroSelecionadoId || null,
-          data,
+          data: maldiniDataSelecionada,
           hora: maldiniHoraSelecionada
         })
       });
@@ -207,15 +310,7 @@ function maldiniInitFormAgendamento() {
       msg.textContent = "Agendamento confirmado com sucesso!";
       msg.className = "form-msg success";
 
-      maldiniServicoSelecionado = null;
-      maldiniBarbeiroSelecionadoId = "";
-      maldiniHoraSelecionada = null;
-      form.reset();
-      document.querySelectorAll(".service-option.selected").forEach((b) => b.classList.remove("selected"));
-      document.querySelectorAll(".barber-option[data-id='']").forEach((b) => b.classList.add("selected"));
-      document.getElementById("agendamento-horarios").innerHTML =
-        `<p class="empty-state" style="padding:14px 0">Escolha o serviço e a data para ver os horários disponíveis.</p>`;
-
+      maldiniResetarFormulario();
       await maldiniRenderAgendamentos();
     } catch (err) {
       msg.textContent = err.message;
@@ -234,10 +329,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.documentElement.classList.remove("auth-pending");
 
   maldiniRenderPerfil(usuario);
-  await maldiniCarregarServicosEBarbeiros();
+  await maldiniCarregarDadosIniciais();
   maldiniRenderSeletorServicos();
   maldiniRenderSeletorBarbeiro();
+  maldiniRenderDateStrip();
   maldiniInitFormAgendamento();
+  maldiniAtualizarResumo();
   await maldiniRenderAgendamentos();
 
   const btnLogout = document.getElementById("btn-logout-dashboard");

@@ -955,6 +955,10 @@ ul {
   align-items: start;
 }
 
+.dashboard-grid > * {
+  min-width: 0;
+}
+
 .card {
   background: var(--charcoal);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1075,6 +1079,122 @@ ul {
   background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
   color: var(--black);
   font-weight: 600;
+}
+
+/* ---------- Seletor de dia (esteira de datas) ---------- */
+.date-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  scroll-snap-type: x proximity;
+}
+
+.date-strip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.date-strip::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.date-card {
+  flex: 0 0 auto;
+  width: 54px;
+  padding: 10px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--black-soft);
+  color: var(--cream);
+  text-align: center;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.date-card:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.date-card .dow {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.date-card .dom {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.date-card.selected {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.date-card.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ---------- Horários agrupados por período ---------- */
+.slot-group {
+  margin-bottom: 16px;
+}
+
+.slot-group:last-child {
+  margin-bottom: 0;
+}
+
+.slot-group-title {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+/* ---------- Resumo do agendamento ---------- */
+.booking-summary {
+  margin: 20px 0;
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--black-soft);
+}
+
+.booking-summary h3 {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 0.86rem;
+  color: var(--cream);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-row span:first-child {
+  color: var(--text-muted);
+}
+
+.summary-row.total span:last-child {
+  color: var(--gold);
+  font-family: "Cinzel", serif;
+  font-weight: 700;
 }
 
 .profile-row {

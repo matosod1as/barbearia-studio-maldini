@@ -64,17 +64,24 @@
           <p class="step-label">2. Escolha o barbeiro</p>
           <div class="service-select-grid" id="barber-select-grid" style="margin-bottom:18px"></div>
 
+          <p class="step-label">3. Escolha o dia</p>
+          <div class="date-strip" id="agendamento-data-strip"></div>
+
+          <p class="step-label">4. Escolha o horário</p>
+          <div class="slot-groups" id="agendamento-horarios">
+            <p class="empty-state" style="padding:14px 0">Escolha o serviço e o dia para ver os horários disponíveis.</p>
+          </div>
+
+          <div class="booking-summary" id="booking-summary" hidden>
+            <h3>Resumo do agendamento</h3>
+            <div class="summary-row"><span>Serviço</span><span id="resumo-servico">—</span></div>
+            <div class="summary-row"><span>Barbeiro</span><span id="resumo-barbeiro">—</span></div>
+            <div class="summary-row"><span>Dia</span><span id="resumo-data">—</span></div>
+            <div class="summary-row"><span>Horário</span><span id="resumo-horario">—</span></div>
+            <div class="summary-row total"><span>Total</span><span id="resumo-preco">—</span></div>
+          </div>
+
           <form id="form-agendamento">
-            <div class="field" style="margin-bottom:14px">
-              <label for="agendamento-data">3. Data</label>
-              <input type="date" id="agendamento-data" required />
-            </div>
-            <div class="field" style="margin-bottom:14px">
-              <label>4. Horário</label>
-              <div class="slot-chips" id="agendamento-horarios">
-                <p class="empty-state" style="padding:14px 0">Escolha o serviço e a data para ver os horários disponíveis.</p>
-              </div>
-            </div>
             <p class="form-msg" id="agendamento-msg"></p>
             <button type="submit" class="btn btn-primary btn-block">Confirmar agendamento</button>
           </form>
