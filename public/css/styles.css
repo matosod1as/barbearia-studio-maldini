@@ -576,11 +576,15 @@ ul {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.92);
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   z-index: 200;
   padding: 32px;
+}
+
+.lightbox:not([hidden]) {
+  display: flex;
 }
 
 .lightbox img {
