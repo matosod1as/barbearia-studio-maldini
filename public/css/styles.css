@@ -1,21 +1,20 @@
 /* =========================================================
    Barbearia Studio Maldini — folha de estilos
-   Paleta baseada na logo oficial (preto & branco) com um
-   dourado premium como cor de destaque.
+   Paleta preto e branco, fiel à logo oficial.
    ========================================================= */
 
 :root {
-  --black: #0a0a0c;
-  --black-soft: #131316;
-  --charcoal: #1c1c20;
-  --charcoal-light: #2a2a30;
-  --gold: #c8a24a;
-  --gold-light: #e4c97a;
-  --gold-dark: #9c7c30;
-  --cream: #f6f1e6;
-  --cream-dim: #e9e0cc;
+  --black: #0a0a0a;
+  --black-soft: #131313;
+  --charcoal: #1c1c1c;
+  --charcoal-light: #2b2b2b;
+  --gold: #ffffff;
+  --gold-light: #ffffff;
+  --gold-dark: #a3a3a3;
+  --cream: #f5f5f5;
+  --cream-dim: #d4d4d4;
   --white: #ffffff;
-  --text-muted: #b3ada0;
+  --text-muted: #a3a3a3;
   --danger: #d9534f;
   --success: #4caf7d;
   --radius: 14px;
@@ -141,13 +140,13 @@ ul {
 }
 
 .btn-primary:hover {
-  box-shadow: 0 12px 28px rgba(200, 162, 74, 0.35);
+  box-shadow: 0 12px 28px rgba(255, 255, 255, 0.35);
   transform: translateY(-2px);
 }
 
 .btn-outline {
   background: transparent;
-  border-color: rgba(246, 241, 230, 0.35);
+  border-color: rgba(255, 255, 255, 0.35);
   color: var(--cream);
 }
 
@@ -182,7 +181,7 @@ ul {
   z-index: 100;
   background: rgba(10, 10, 12, 0.85);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(200, 162, 74, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .nav {
@@ -200,9 +199,17 @@ ul {
   gap: 10px;
 }
 
-.brand svg {
+.maldini-logo-img {
+  background: #ffffff;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.brand img.maldini-logo-img {
   height: 42px;
-  width: auto;
+  width: 42px;
 }
 
 .brand-text {
@@ -277,8 +284,8 @@ ul {
   padding: 130px 0 110px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 15% 20%, rgba(200, 162, 74, 0.16), transparent 45%),
-    radial-gradient(circle at 85% 0%, rgba(200, 162, 74, 0.1), transparent 40%),
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(255, 255, 255, 0.1), transparent 40%),
     linear-gradient(180deg, var(--black) 0%, var(--black-soft) 100%);
 }
 
@@ -304,7 +311,7 @@ ul {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border: 1px solid rgba(200, 162, 74, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 999px;
   color: var(--gold-light);
   font-size: 0.8rem;
@@ -363,7 +370,7 @@ ul {
 .hero-crest .crest-ring {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(200, 162, 74, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 50%;
   animation: spin 40s linear infinite;
 }
@@ -379,10 +386,11 @@ ul {
   to { transform: rotate(360deg); }
 }
 
-.hero-crest svg {
-  width: min(320px, 70%);
+.hero-crest img.maldini-logo-img {
+  width: min(300px, 65%);
   height: auto;
-  filter: drop-shadow(0 18px 30px rgba(0,0,0,0.45));
+  padding: 10px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
 }
 
 /* ---------- Serviços ---------- */
@@ -394,7 +402,7 @@ ul {
 
 .service-card {
   background: linear-gradient(180deg, var(--charcoal), var(--black-soft));
-  border: 1px solid rgba(200, 162, 74, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius);
   padding: 28px;
   display: flex;
@@ -406,7 +414,7 @@ ul {
 
 .service-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(200, 162, 74, 0.5);
+  border-color: rgba(255, 255, 255, 0.5);
   box-shadow: var(--shadow);
 }
 
@@ -438,7 +446,7 @@ ul {
   justify-content: space-between;
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px dashed rgba(246, 241, 230, 0.15);
+  border-top: 1px dashed rgba(255, 255, 255, 0.15);
 }
 
 .service-price {
@@ -466,7 +474,7 @@ ul {
   gap: 12px;
   padding: 10px 0;
   color: var(--cream);
-  border-bottom: 1px solid rgba(246, 241, 230, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .amenity-list li:last-child {
@@ -477,7 +485,7 @@ ul {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(200, 162, 74, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   color: var(--gold-light);
   display: flex;
   align-items: center;
@@ -489,7 +497,7 @@ ul {
   margin-top: 26px;
   padding: 18px 20px;
   border-left: 3px solid var(--gold);
-  background: rgba(200, 162, 74, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 0 10px 10px 0;
   font-size: 0.88rem;
   color: var(--text-muted);
@@ -509,7 +517,7 @@ ul {
   padding: 36px 24px;
   border-radius: var(--radius);
   background: linear-gradient(180deg, var(--charcoal), var(--black-soft));
-  border: 1px solid rgba(200, 162, 74, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .team-avatar {
@@ -547,7 +555,7 @@ ul {
   background: var(--charcoal);
   border-radius: var(--radius);
   padding: 24px;
-  border: 1px solid rgba(246, 241, 230, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .stars {
@@ -587,7 +595,7 @@ ul {
 
 .hours-table td {
   padding: 12px 0;
-  border-bottom: 1px solid rgba(246, 241, 230, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--cream);
 }
 
@@ -600,7 +608,7 @@ ul {
 .map-card {
   border-radius: var(--radius);
   overflow: hidden;
-  border: 1px solid rgba(200, 162, 74, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   height: 100%;
   background: var(--charcoal);
   display: flex;
@@ -611,7 +619,7 @@ ul {
   width: 100%;
   height: 280px;
   background: var(--black-soft);
-  filter: grayscale(0.15) contrast(1.05);
+  filter: grayscale(1) contrast(1.05);
 }
 
 .map-card-info {
@@ -679,7 +687,7 @@ ul {
   text-align: center;
   padding: 90px 0;
   background:
-    radial-gradient(circle at 50% 0%, rgba(200, 162, 74, 0.14), transparent 60%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.14), transparent 60%),
     var(--black-soft);
 }
 
@@ -696,7 +704,7 @@ ul {
 /* ---------- Rodapé ---------- */
 .site-footer {
   background: var(--black);
-  border-top: 1px solid rgba(200, 162, 74, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   padding: 56px 0 28px;
 }
 
@@ -731,7 +739,7 @@ ul {
   font-size: 0.8rem;
   color: var(--text-muted);
   padding-top: 24px;
-  border-top: 1px solid rgba(246, 241, 230, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* =========================================================
@@ -744,7 +752,7 @@ ul {
   justify-content: center;
   padding: 40px 20px;
   background:
-    radial-gradient(circle at 20% 20%, rgba(200, 162, 74, 0.14), transparent 45%),
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.14), transparent 45%),
     var(--black);
 }
 
@@ -752,7 +760,7 @@ ul {
   width: 100%;
   max-width: 420px;
   background: var(--charcoal);
-  border: 1px solid rgba(200, 162, 74, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius);
   padding: 40px 36px;
   box-shadow: var(--shadow);
@@ -763,8 +771,16 @@ ul {
   margin-bottom: 8px;
 }
 
-.auth-card svg {
-  height: 56px;
+.auth-card img.maldini-logo-img {
+  height: 72px;
+  width: 72px;
+  margin: 0 auto;
+  padding: 6px;
+}
+
+.site-footer .brand img.maldini-logo-img {
+  height: 46px;
+  width: 46px;
 }
 
 .auth-subtitle {
@@ -811,7 +827,7 @@ ul {
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(246, 241, 230, 0.14);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .tabs {
@@ -865,7 +881,7 @@ ul {
 .field select,
 .field textarea {
   background: var(--black-soft);
-  border: 1px solid rgba(246, 241, 230, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 12px 14px;
   color: var(--cream);
@@ -903,8 +919,8 @@ ul {
 .demo-note {
   margin-top: 22px;
   padding: 12px 14px;
-  background: rgba(200, 162, 74, 0.08);
-  border: 1px solid rgba(200, 162, 74, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   font-size: 0.76rem;
   color: var(--text-muted);
@@ -941,7 +957,7 @@ ul {
 
 .card {
   background: var(--charcoal);
-  border: 1px solid rgba(200, 162, 74, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius);
   padding: 28px;
 }
@@ -997,7 +1013,7 @@ ul {
 }
 
 .service-option {
-  border: 1px solid rgba(246, 241, 230, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   background: var(--black-soft);
   border-radius: 10px;
   padding: 12px;
@@ -1020,7 +1036,7 @@ ul {
 
 .service-option.selected {
   border-color: var(--gold);
-  background: rgba(200, 162, 74, 0.1);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .step-label {
@@ -1040,7 +1056,7 @@ ul {
 }
 
 .slot-chip {
-  border: 1px solid rgba(246, 241, 230, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: var(--black-soft);
   color: var(--cream);
   border-radius: 8px;
@@ -1051,7 +1067,7 @@ ul {
 }
 
 .slot-chip:hover {
-  border-color: rgba(200, 162, 74, 0.5);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .slot-chip.selected {
@@ -1065,7 +1081,7 @@ ul {
   display: flex;
   justify-content: space-between;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(246, 241, 230, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.88rem;
 }
 
@@ -1108,7 +1124,7 @@ ul {
     flex-direction: column;
     padding: 20px 24px;
     gap: 18px;
-    border-bottom: 1px solid rgba(200, 162, 74, 0.18);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     display: none;
   }
 
