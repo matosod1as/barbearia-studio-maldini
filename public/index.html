@@ -24,6 +24,7 @@
         <li><a href="#servicos">Serviços</a></li>
         <li><a href="#sobre">Sobre</a></li>
         <li><a href="#equipe">Equipe</a></li>
+        <li><a href="#portfolio">Portfólio</a></li>
         <li><a href="#avaliacoes">Avaliações</a></li>
         <li><a href="#localizacao">Localização</a></li>
       </ul>
@@ -94,6 +95,45 @@
     </div>
   </section>
 
+  <section class="section" id="portfolio">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Portfólio</span>
+        <h2>Nosso trabalho fala por si</h2>
+        <p>Cortes e acabamentos feitos por nossa equipe. Toque numa foto para ampliar.</p>
+      </div>
+      <div class="portfolio-grid">
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-1.jpeg">
+          <img src="assets/portfolio/portfolio-1.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-2.jpeg">
+          <img src="assets/portfolio/portfolio-2.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-3.jpeg">
+          <img src="assets/portfolio/portfolio-3.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-4.jpeg">
+          <img src="assets/portfolio/portfolio-4.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-5.jpeg">
+          <img src="assets/portfolio/portfolio-5.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-6.jpeg">
+          <img src="assets/portfolio/portfolio-6.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-7.jpeg">
+          <img src="assets/portfolio/portfolio-7.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-8.jpeg">
+          <img src="assets/portfolio/portfolio-8.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+        <button type="button" class="portfolio-item" data-full="assets/portfolio/portfolio-9.jpeg">
+          <img src="assets/portfolio/portfolio-9.jpeg" alt="Corte feito na Barbearia Studio Maldini" loading="lazy" />
+        </button>
+      </div>
+    </div>
+  </section>
+
   <section class="section section-charcoal" id="avaliacoes">
     <div class="container">
       <div class="section-head">
@@ -147,6 +187,7 @@
           <ul>
             <li><a href="#servicos">Serviços</a></li>
             <li><a href="#equipe">Equipe</a></li>
+            <li><a href="#portfolio">Portfólio</a></li>
             <li><a href="#avaliacoes">Avaliações</a></li>
             <li><a href="#localizacao">Localização</a></li>
           </ul>
@@ -163,6 +204,11 @@
       <div class="footer-bottom">© <span id="year"></span> Barbearia Studio Maldini. Todos os direitos reservados.</div>
     </div>
   </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fechar">&times;</button>
+    <img src="" alt="" id="lightbox-img" />
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/logo.js"></script>

@@ -54,16 +54,25 @@ async function maldiniRenderServices(usuario) {
   }
 }
 
+// Fotos reais da equipe (extraídas do perfil no Booksy).
+const MALDINI_FOTOS_BARBEIRO = {
+  "lincoln-maldini": "assets/equipe/lincoln-maldini.jpeg",
+  "kaylon": "assets/equipe/kaylon.jpeg"
+};
+
 async function maldiniRenderTeam() {
   const grid = document.getElementById("team-grid");
   if (!grid) return;
   try {
     const { barbeiros } = await maldiniFetchJSON("/api/barbers");
     grid.innerHTML = barbeiros.map((b) => {
-      const inicial = b.nome.trim().charAt(0).toUpperCase();
+      const foto = MALDINI_FOTOS_BARBEIRO[b.id];
+      const avatar = foto
+        ? `<img class="team-avatar team-avatar-photo" src="${foto}" alt="${b.nome}" loading="lazy" />`
+        : `<div class="team-avatar">${b.nome.trim().charAt(0).toUpperCase()}</div>`;
       return `
         <div class="team-card">
-          <div class="team-avatar">${inicial}</div>
+          ${avatar}
           <h3>${b.nome}</h3>
           <span>${b.cargo}</span>
         </div>
@@ -72,6 +81,38 @@ async function maldiniRenderTeam() {
   } catch {
     grid.innerHTML = "";
   }
+}
+
+function maldiniInitLightbox() {
+  const lightbox = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  const btnFechar = document.getElementById("lightbox-close");
+  if (!lightbox || !img) return;
+
+  function abrir(src, alt) {
+    img.src = src;
+    img.alt = alt || "";
+    lightbox.hidden = false;
+  }
+
+  function fechar() {
+    lightbox.hidden = true;
+    img.src = "";
+  }
+
+  document.querySelectorAll(".portfolio-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      abrir(item.dataset.full, item.querySelector("img")?.alt);
+    });
+  });
+
+  btnFechar?.addEventListener("click", fechar);
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) fechar();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !lightbox.hidden) fechar();
+  });
 }
 
 function maldiniRenderReviews() {
@@ -129,6 +170,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   maldiniRenderServices(usuario);
   maldiniRenderTeam();
   maldiniRenderReviews();
+  maldiniInitLightbox();
 
   const negocio = await maldiniRenderNegocio();
   if (negocio && typeof maldiniInitMap === "function") {
