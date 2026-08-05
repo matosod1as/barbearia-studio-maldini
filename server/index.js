@@ -5,12 +5,14 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 
 const { initDb } = require("./db");
+const { iniciarWhatsapp } = require("./whatsapp");
 const { autenticacaoOpcional } = require("./middleware/auth");
 const authRoutes = require("./routes/auth");
 const servicesRoutes = require("./routes/services");
 const barbersRoutes = require("./routes/barbers");
 const appointmentsRoutes = require("./routes/appointments");
 const negocioRoutes = require("./routes/negocio");
+const whatsappRoutes = require("./routes/whatsapp");
 
 if (!process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET não definido. Configure o arquivo .env (ou as variáveis de ambiente) antes de iniciar o servidor.");
@@ -18,6 +20,10 @@ if (!process.env.JWT_SECRET) {
 
 async function main() {
   await initDb();
+
+  // Não bloqueia a subida do servidor: a conexão do WhatsApp acontece em
+  // segundo plano e pode nem estar vinculada ainda (ver /admin/whatsapp/qr).
+  iniciarWhatsapp().catch((err) => console.error("Falha ao iniciar WhatsApp:", err));
 
   const app = express();
 
@@ -34,6 +40,7 @@ async function main() {
   app.use("/api/barbers", barbersRoutes);
   app.use("/api/appointments", appointmentsRoutes);
   app.use("/api/negocio", negocioRoutes);
+  app.use("/admin/whatsapp", whatsappRoutes);
 
   app.use(express.static(path.join(__dirname, "..", "public")));
 

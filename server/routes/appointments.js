@@ -1,6 +1,7 @@
 const express = require("express");
 const { uuid, get, all, run } = require("../db");
 const { exigirAutenticacao } = require("../middleware/auth");
+const { enviarMensagem } = require("../whatsapp");
 
 const router = express.Router();
 
@@ -40,6 +41,28 @@ function horarioValido(str) {
 
 function dataValida(str) {
   return /^\d{4}-\d{2}-\d{2}$/.test(str);
+}
+
+function formatarDataBR(iso) {
+  const [ano, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+function montarMensagemConfirmacao({ nomeCliente, servico, barbeiro, data, hora, preco }) {
+  const precoBR = "R$ " + preco.toFixed(2).replace(".", ",");
+  const primeiroNome = String(nomeCliente || "").trim().split(" ")[0] || "cliente";
+  return `Olá, ${primeiroNome}! 💈
+
+Seu horário na *Barbearia Studio Maldini* foi confirmado:
+
+*Serviço:* ${servico}
+*Barbeiro:* ${barbeiro || "a definir"}
+*Data:* ${formatarDataBR(data)} às ${hora}
+*Valor:* ${precoBR}
+
+📍 R. Várzea da Palma, 135 - Sala 101, Esquina, Três Marias - MG
+
+Cancelamento gratuito com até 2h de antecedência. Até lá!`;
 }
 
 async function buscarHorarioFuncionamento(dataStr) {
@@ -230,6 +253,23 @@ router.post("/", exigirAutenticacao, async (req, res) => {
       barbeiro
     }
   });
+
+  // Confirmação por WhatsApp é "melhor esforço": roda depois da resposta e
+  // nunca deve afetar o agendamento em si, mesmo se falhar.
+  get("SELECT nome, telefone FROM users WHERE id = ?", [req.userId])
+    .then((usuario) => {
+      if (!usuario?.telefone) return;
+      const mensagem = montarMensagemConfirmacao({
+        nomeCliente: usuario.nome,
+        servico: servico.nome,
+        barbeiro: barbeiro?.nome,
+        data: agendamento.data,
+        hora: agendamento.hora,
+        preco: Number(servico.preco_centavos) / 100
+      });
+      return enviarMensagem(usuario.telefone, mensagem);
+    })
+    .catch((err) => console.error("Erro ao enviar confirmação por WhatsApp:", err));
 });
 
 router.delete("/:id", exigirAutenticacao, async (req, res) => {

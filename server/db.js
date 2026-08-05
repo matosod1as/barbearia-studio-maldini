@@ -53,7 +53,11 @@ const SCHEMA_STATEMENTS = [
     criado_em TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_appointments_data ON appointments(data)`,
-  `CREATE INDEX IF NOT EXISTS idx_appointments_user ON appointments(user_id)`
+  `CREATE INDEX IF NOT EXISTS idx_appointments_user ON appointments(user_id)`,
+  `CREATE TABLE IF NOT EXISTS whatsapp_auth (
+    chave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+  )`
 ];
 
 // -------- Seed (só roda se as tabelas estiverem vazias) --------
