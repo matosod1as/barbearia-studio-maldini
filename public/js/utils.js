@@ -15,6 +15,10 @@ function maldiniSetYear() {
   if (el) el.textContent = new Date().getFullYear();
 }
 
+function maldiniEhEquipe(usuario) {
+  return Boolean(usuario) && (usuario.role === "barbeiro" || usuario.role === "super_admin");
+}
+
 function maldiniInitNavToggle() {
   const toggle = document.querySelector(".nav-toggle");
   const links = document.querySelector(".nav-links");

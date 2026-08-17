@@ -7,7 +7,7 @@ function maldiniRenderHeaderAuth(usuario) {
 
   if (usuario) {
     const inicial = usuario.nome.trim().charAt(0).toUpperCase();
-    const linkAdmin = usuario.role === "admin"
+    const linkAdmin = maldiniEhEquipe(usuario)
       ? `<a href="painel-admin.html" class="btn btn-outline btn-sm nav-btn-secondary">Painel Admin</a>`
       : "";
     slot.innerHTML = `

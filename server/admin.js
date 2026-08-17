@@ -1,61 +1,56 @@
-// Permissões de administrador (barbeiros) da Barbearia Studio Maldini.
+// Permissões de acesso restrito da Barbearia Studio Maldini.
 //
-// Não existe cadastro separado de admin: Lincoln e Kaylon criam conta pelo
-// mesmo formulário de qualquer cliente (e-mail/senha ou Google). Se o e-mail
-// usado estiver na variável de ambiente ADMIN_EMAILS, a conta é promovida
-// automaticamente — ninguém mais consegue virar admin sozinho.
+// Dois níveis, os dois usando a mesma conta de cliente (e-mail/senha ou
+// Google), sem cadastro separado:
 //
-// Formato da variável (separado por vírgula, "email=id_do_barbeiro"):
-//   ADMIN_EMAILS=lincoln@email.com=lincoln-maldini,kaylon@email.com=kaylon
+//  - "super_admin": o dono do negócio. Um único e-mail fixo, configurado
+//    pela variável SUPER_ADMIN_EMAIL — promovido automaticamente no
+//    registro/login. É o único que gerencia quem é barbeiro.
+//  - "barbeiro": Lincoln e Kaylon. Não vem de variável de ambiente — o
+//    super_admin marca essa tag pelo painel (/api/admin/usuarios), vinculando
+//    a conta a um id da tabela "barbers".
 
 const { get, run } = require("./db");
 
-function mapaAdminsPorEmail() {
-  const bruto = process.env.ADMIN_EMAILS || "";
-  const mapa = new Map();
-  bruto
-    .split(",")
-    .map((par) => par.trim())
-    .filter(Boolean)
-    .forEach((par) => {
-      const [email, barberId] = par.split("=").map((s) => s?.trim());
-      if (email) mapa.set(email.toLowerCase(), barberId || null);
-    });
-  return mapa;
+function ehSuperAdminEmail(email) {
+  const superEmail = (process.env.SUPER_ADMIN_EMAIL || "").trim().toLowerCase();
+  return Boolean(superEmail) && email === superEmail;
 }
 
-// Chamado logo após registro, login ou login com Google — garante que a
-// role/barbeiro do usuário reflita a lista de admins configurada, mesmo se
-// a lista mudar depois de a conta já existir.
+// Chamado logo após registro, login ou login com Google.
 async function sincronizarRoleAdmin(usuario) {
-  const mapa = mapaAdminsPorEmail();
-  const admin = mapa.get(usuario.email);
-
-  if (admin !== undefined) {
-    if (usuario.role !== "admin" || usuario.barber_id !== admin) {
-      await run("UPDATE users SET role = 'admin', barber_id = ? WHERE id = ?", [admin, usuario.id]);
-      usuario.role = "admin";
-      usuario.barber_id = admin;
-    }
-  } else if (usuario.role === "admin") {
-    // E-mail foi removido da lista: rebaixa de volta para cliente comum.
-    await run("UPDATE users SET role = 'cliente', barber_id = NULL WHERE id = ?", [usuario.id]);
-    usuario.role = "cliente";
+  if (ehSuperAdminEmail(usuario.email) && usuario.role !== "super_admin") {
+    await run("UPDATE users SET role = 'super_admin', barber_id = NULL WHERE id = ?", [usuario.id]);
+    usuario.role = "super_admin";
     usuario.barber_id = null;
   }
-
+  // Contas marcadas como "barbeiro" pelo painel não são mexidas aqui — essa
+  // tag só muda quando o super_admin altera pelo painel.
   return usuario;
 }
 
-async function exigirAdmin(req, res, next) {
+// Acesso ao painel em geral: barbeiro ou super_admin.
+async function exigirEquipe(req, res, next) {
   if (!req.userId) {
     return res.status(401).json({ erro: "Não autenticado." });
   }
   const usuario = await get("SELECT role FROM users WHERE id = ?", [req.userId]);
-  if (!usuario || usuario.role !== "admin") {
+  if (!usuario || (usuario.role !== "barbeiro" && usuario.role !== "super_admin")) {
     return res.status(403).json({ erro: "Acesso restrito à equipe da barbearia." });
   }
   next();
 }
 
-module.exports = { sincronizarRoleAdmin, exigirAdmin };
+// Ações de gestão (marcar/desmarcar barbeiro): só o super_admin.
+async function exigirSuperAdmin(req, res, next) {
+  if (!req.userId) {
+    return res.status(401).json({ erro: "Não autenticado." });
+  }
+  const usuario = await get("SELECT role FROM users WHERE id = ?", [req.userId]);
+  if (!usuario || usuario.role !== "super_admin") {
+    return res.status(403).json({ erro: "Acesso restrito ao administrador." });
+  }
+  next();
+}
+
+module.exports = { sincronizarRoleAdmin, exigirEquipe, exigirSuperAdmin };

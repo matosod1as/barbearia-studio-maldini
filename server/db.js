@@ -145,8 +145,7 @@ async function initDb() {
   await garantirColuna("users", "google_id", "TEXT");
   await db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id)");
 
-  // Permissões de administrador (barbeiros), promovidos automaticamente
-  // via ADMIN_EMAILS — ver server/admin.js.
+  // Permissões: role é 'cliente', 'barbeiro' ou 'super_admin' — ver server/admin.js.
   await garantirColuna("users", "role", "TEXT NOT NULL DEFAULT 'cliente'");
   await garantirColuna("users", "barber_id", "TEXT REFERENCES barbers(id)");
 

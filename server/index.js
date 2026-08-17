@@ -13,6 +13,7 @@ const barbersRoutes = require("./routes/barbers");
 const appointmentsRoutes = require("./routes/appointments");
 const negocioRoutes = require("./routes/negocio");
 const whatsappRoutes = require("./routes/whatsapp");
+const adminRoutes = require("./routes/admin");
 
 if (!process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET não definido. Configure o arquivo .env (ou as variáveis de ambiente) antes de iniciar o servidor.");
@@ -40,6 +41,7 @@ async function main() {
   app.use("/api/barbers", barbersRoutes);
   app.use("/api/appointments", appointmentsRoutes);
   app.use("/api/negocio", negocioRoutes);
+  app.use("/api/admin", adminRoutes);
   app.use("/admin/whatsapp", whatsappRoutes);
 
   app.use(express.static(path.join(__dirname, "..", "public")));
