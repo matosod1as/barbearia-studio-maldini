@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="auth-pending">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda — Barbearia Studio Maldini</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230a0a0a'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="nav">
+      <a href="index.html" class="brand">
+        <span data-maldini-logo></span>
+        <span class="brand-text">STUDIO <span>MALDINI</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="painel-admin.html">Painel</a></li>
+        <li><a href="painel-clientes.html">Clientes</a></li>
+        <li><a href="painel-horarios.html">Horários</a></li>
+        <li><a href="index.html">Ver site</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="btn-logout-agenda">Sair</button>
+      </div>
+      <button class="nav-toggle" aria-label="Abrir menu">☰</button>
+    </nav>
+  </header>
+
+  <main class="dashboard">
+    <div class="container">
+      <div class="dashboard-head">
+        <div>
+          <h1>Agenda</h1>
+          <p>Horários marcados a partir de hoje.</p>
+        </div>
+      </div>
+
+      <div class="field" style="max-width:280px; margin-bottom:24px">
+        <label for="filtro-barbeiro">Filtrar por barbeiro</label>
+        <select id="filtro-barbeiro">
+          <option value="">Todos os barbeiros</option>
+        </select>
+      </div>
+
+      <div id="agenda-dias"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">© <span id="year"></span> Barbearia Studio Maldini. Todos os direitos reservados.</div>
+    </div>
+  </footer>
+
+  <script src="js/logo.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth-client.js"></script>
+  <script src="js/painel-agenda.js"></script>
+</body>
+</html>

@@ -121,4 +121,98 @@ router.post("/clientes/:id/whatsapp", exigirEquipe, async (req, res) => {
   res.json({ ok: true });
 });
 
+// ---------- Agenda (horários marcados) ----------
+
+router.get("/agenda", exigirEquipe, async (req, res) => {
+  const d = new Date();
+  const hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  const params = [hoje];
+  let filtroBarbeiro = "";
+  if (req.query.barbeiro_id) {
+    filtroBarbeiro = "AND ap.barber_id = ?";
+    params.push(String(req.query.barbeiro_id));
+  }
+
+  const linhas = await all(
+    `SELECT ap.id, ap.data, ap.hora, ap.status,
+            u.nome AS cliente_nome, u.telefone AS cliente_telefone,
+            s.nome AS servico_nome, s.duracao_min, s.preco_centavos,
+            b.id AS barbeiro_id, b.nome AS barbeiro_nome
+     FROM appointments ap
+     JOIN users u ON u.id = ap.user_id
+     JOIN services s ON s.id = ap.service_id
+     LEFT JOIN barbers b ON b.id = ap.barber_id
+     WHERE ap.data >= ? ${filtroBarbeiro}
+     ORDER BY ap.data, ap.hora`,
+    params
+  );
+
+  res.json({
+    agendamentos: linhas.map((l) => ({
+      id: l.id,
+      data: l.data,
+      hora: l.hora,
+      status: l.status,
+      cliente: { nome: l.cliente_nome, telefone: l.cliente_telefone },
+      servico: { nome: l.servico_nome, duracao: Number(l.duracao_min), preco: Number(l.preco_centavos) / 100 },
+      barbeiro: l.barbeiro_id ? { id: l.barbeiro_id, nome: l.barbeiro_nome } : null
+    }))
+  });
+});
+
+// ---------- Horário de funcionamento ----------
+
+const DIAS_SEMANA = [
+  "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira",
+  "Quinta-feira", "Sexta-feira", "Sábado"
+];
+
+router.get("/horario-funcionamento", exigirEquipe, async (_req, res) => {
+  const linhas = await all("SELECT weekday, abre, fecha, fechado FROM business_hours ORDER BY weekday");
+  res.json({
+    horarios: linhas.map((l) => ({
+      weekday: Number(l.weekday),
+      dia: DIAS_SEMANA[Number(l.weekday)],
+      abre: l.abre,
+      fecha: l.fecha,
+      fechado: Boolean(l.fechado)
+    }))
+  });
+});
+
+router.put("/horario-funcionamento/:weekday", exigirEquipe, async (req, res) => {
+  const weekday = Number(req.params.weekday);
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) {
+    return res.status(400).json({ erro: "Dia da semana inválido." });
+  }
+
+  const fechado = Boolean(req.body?.fechado);
+  let abre = null;
+  let fecha = null;
+
+  if (!fechado) {
+    abre = String(req.body?.abre || "");
+    fecha = String(req.body?.fecha || "");
+    const horaValida = (s) => /^\d{2}:\d{2}$/.test(s);
+    if (!horaValida(abre) || !horaValida(fecha)) {
+      return res.status(400).json({ erro: "Informe horários válidos (HH:MM)." });
+    }
+    const paraMinutos = (s) => {
+      const [h, m] = s.split(":").map(Number);
+      return h * 60 + m;
+    };
+    if (paraMinutos(abre) >= paraMinutos(fecha)) {
+      return res.status(400).json({ erro: "O horário de abertura precisa ser antes do de fechamento." });
+    }
+  }
+
+  await run(
+    "UPDATE business_hours SET fechado = ?, abre = ?, fecha = ? WHERE weekday = ?",
+    [fechado ? 1 : 0, abre, fecha, weekday]
+  );
+
+  res.json({ horario: { weekday, dia: DIAS_SEMANA[weekday], fechado, abre, fecha } });
+});
+
 module.exports = router;

@@ -1402,3 +1402,42 @@ ul {
   display: flex;
   gap: 10px;
 }
+
+/* ---------- Painel: horário de funcionamento ---------- */
+.horario-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.horario-row:last-child {
+  border-bottom: none;
+}
+
+.horario-dia {
+  width: 130px;
+  font-weight: 600;
+  color: var(--white);
+  font-size: 0.9rem;
+}
+
+.horario-fechado {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.horario-ate {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.horario-row input[type="time"] {
+  width: 110px;
+}
