@@ -20,3 +20,5 @@ services:
         sync: false
       - key: ADMIN_SECRET
         generateValue: true
+      - key: ADMIN_EMAILS
+        sync: false

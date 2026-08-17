@@ -1,6 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const { uuid, get, run } = require("../db");
+const { sincronizarRoleAdmin } = require("../admin");
 const {
   assinarToken,
   definirCookieSessao,
@@ -20,7 +21,9 @@ function paraPublico(usuario) {
     nome: usuario.nome,
     email: usuario.email,
     telefone: usuario.telefone,
-    criadoEm: usuario.criado_em
+    criadoEm: usuario.criado_em,
+    role: usuario.role || "cliente",
+    barbeiroId: usuario.barber_id || null
   };
 }
 
@@ -58,6 +61,7 @@ router.post("/registro", async (req, res) => {
     `INSERT INTO users (id, nome, email, telefone, senha_hash, criado_em) VALUES (?, ?, ?, ?, ?, ?)`,
     [usuario.id, usuario.nome, usuario.email, usuario.telefone, usuario.senha_hash, usuario.criado_em]
   );
+  await sincronizarRoleAdmin(usuario);
 
   const token = assinarToken(usuario);
   definirCookieSessao(res, token);
@@ -78,6 +82,8 @@ router.post("/login", async (req, res) => {
     return res.status(401).json({ erro: "E-mail ou senha inválidos." });
   }
 
+  await sincronizarRoleAdmin(usuario);
+
   const token = assinarToken(usuario);
   definirCookieSessao(res, token);
   res.json({ usuario: paraPublico(usuario) });
@@ -93,6 +99,7 @@ router.get("/eu", exigirAutenticacao, async (req, res) => {
   if (!usuario) {
     return res.status(401).json({ erro: "Não autenticado." });
   }
+  await sincronizarRoleAdmin(usuario);
   res.json({ usuario: paraPublico(usuario) });
 });
 
@@ -191,6 +198,8 @@ router.get("/google/callback", async (req, res) => {
         );
       }
     }
+
+    await sincronizarRoleAdmin(usuario);
 
     const token = assinarToken(usuario);
     definirCookieSessao(res, token);

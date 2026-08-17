@@ -328,6 +328,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.documentElement.classList.remove("auth-pending");
 
+  const linkAdmin = document.getElementById("link-painel-admin");
+  if (linkAdmin && usuario.role === "admin") linkAdmin.hidden = false;
+
   maldiniRenderPerfil(usuario);
   await maldiniCarregarDadosIniciais();
   maldiniRenderSeletorServicos();

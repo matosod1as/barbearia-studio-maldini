@@ -7,11 +7,15 @@ function maldiniRenderHeaderAuth(usuario) {
 
   if (usuario) {
     const inicial = usuario.nome.trim().charAt(0).toUpperCase();
+    const linkAdmin = usuario.role === "admin"
+      ? `<a href="painel-admin.html" class="btn btn-outline btn-sm nav-btn-secondary">Painel Admin</a>`
+      : "";
     slot.innerHTML = `
       <a href="area-cliente.html" class="user-chip">
         <span class="avatar">${inicial}</span>
         <span class="long">${usuario.nome.split(" ")[0]}</span>
       </a>
+      ${linkAdmin}
       <button class="btn btn-outline btn-sm nav-btn-secondary" id="btn-logout">Sair</button>
     `;
     const btnLogout = document.getElementById("btn-logout");
